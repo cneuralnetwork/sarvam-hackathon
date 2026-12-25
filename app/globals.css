@@ -1,0 +1,62 @@
+@import './tokens.css';
+@import './components.css';
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); }
+body.is-stage { background: var(--stage); }
+
+/* Links that look like buttons or rows */
+a[class^='as-'] { text-decoration: none; }
+a.as-btn--quiet { text-decoration: underline; }
+a.as-tab, a.as-recipe, a.as-row, a.as-mode { cursor: pointer; }
+.as-recipe:active, .as-row:active, .as-mode:active, .as-fact:active { opacity: 0.6; }
+
+button.as-fact { width: 100%; border: 0; background: none; text-align: left; }
+.as-stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
+.as-stepper button + span { border: 0; }
+.as-call h1, .as-cook h1 { margin: 0; }
+
+.as-low { padding-bottom: 40px; }
+.as-page-title { padding-top: 24px; }
+.as-between { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.as-stack { display: grid; gap: 24px; }
+.as-stack--wide { gap: 40px; }
+.as-pages { display: flex; flex-wrap: wrap; gap: 12px; }
+.as-toggle { display: flex; gap: 20px; }
+.as-toggle button { min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink-muted); font: 400 14px/20px var(--font-text); cursor: pointer; }
+.as-toggle button[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; }
+
+.as-method { margin: 0; padding: 0; list-style: none; }
+.as-method li { display: grid; grid-template-columns: 32px minmax(0, 1fr); padding: 16px 0; }
+.as-method li + li { border-top: 1px solid var(--line); }
+
+.as-thumb { position: relative; }
+.as-thumb .as-ibtn { position: absolute; top: 0; right: 0; background: var(--surface); }
+
+.as-note { width: 100%; min-height: 128px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: none; color: var(--ink); font: 400 19px/28px var(--font-text); resize: vertical; outline: 0; }
+.as-note:focus { border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
+
+.as-play.is-on { animation: as-pulse 1s ease-in-out infinite alternate; }
+@keyframes as-pulse { to { opacity: 0.6; } }
+
+/* Sheets */
+.as-dialog { width: 100%; max-width: var(--screen-max); max-height: 90dvh; margin: auto auto 0; padding: 0; border: 0; background: none; color: var(--ink); font-family: var(--font-text); animation: as-rise 0.2s ease-out; }
+.as-dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+.as-dialog h2 { margin: 0; outline: 0; }
+.as-sheet { grid-template-columns: minmax(0, 1fr); }
+@keyframes as-rise { from { transform: translateY(32px); opacity: 0; } }
+
+.as-toast { position: fixed; z-index: 10; left: 50%; bottom: 104px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 48px); padding: 14px 20px; background: var(--ink); color: var(--on-ink); }
+.as-toast[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .as-dialog, .as-play.is-on { animation: none; }
+}
+
+.as-controls .as-btn { flex: 1; }
+.as-controls > *:last-child { border: 0; }
+.as-scroll-end { scroll-margin-bottom: 140px; }
+
+/* The way out, and who is on the line, stay in view. */
+.as-screen > .as-bar { position: sticky; top: 0; z-index: 1; background: var(--ground); }

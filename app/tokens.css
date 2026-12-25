@@ -1,0 +1,67 @@
+/* Andaaz Se design tokens. Night is the main theme; day follows the phone unless the person picks one. */
+:root {
+  color-scheme: dark;
+  --ground: #0a0a0a;
+  --surface: #161616;
+  --ink: #f6f4ef;
+  --on-ink: #0a0a0a;
+  --ink-muted: #9b9892;
+  --line: #2a2a29;
+  --line-strong: #757370;
+  --haldi: #f0b23a;
+  --on-haldi: #0a0a0a;
+  --mirch: #ff7d61;
+  --stage: #0a0a0a;
+  --stage-ink: #f6f4ef;
+  --stage-muted: #9b9892;
+  --stage-line: #2a2a29;
+  --stage-line-strong: #757370;
+  --stage-haldi: #f0b23a;
+  --stage-mirch: #ff7d61;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-18: 72px;
+  --radius-none: 0px;
+  --radius-full: 999px;
+  --hairline: 1px;
+  --target: 48px;
+  --target-cook: 72px;
+  --screen-max: 480px;
+  --bar: 56px;
+  --font-display: var(--f-gloock), var(--f-tiro), "Tiro Gurmukhi", "Tiro Bangla", "Tiro Tamil", Georgia, serif;
+  --font-text: var(--f-hanken), var(--f-anek), "Noto Sans", system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #f5f5f3;
+  --surface: #ffffff;
+  --ink: #0a0a0a;
+  --on-ink: #f5f5f3;
+  --ink-muted: #62605b;
+  --line: #d9d8d4;
+  --line-strong: #7f7d78;
+  --haldi: #8a5800;
+  --on-haldi: #ffffff;
+  --mirch: #b02a10;
+  --stage: #0a0a0a;
+  --stage-ink: #f6f4ef;
+  --stage-muted: #9b9892;
+  --stage-line: #2a2a29;
+  --stage-line-strong: #757370;
+  --stage-haldi: #f0b23a;
+  --stage-mirch: #ff7d61;
+}
+.type-amount { font: 400 72px/72px var(--font-display); }
+.type-display { font: 400 48px/50px var(--font-display); }
+.type-cook { font: 400 44px/48px var(--font-display); }
+.type-title { font: 400 30px/36px var(--font-display); }
+.type-quote { font: 400 26px/34px var(--font-display); }
+.type-heading { font: 500 19px/26px var(--font-text); }
+.type-body { font: 400 17px/26px var(--font-text); }
+.type-label { font: 500 17px/24px var(--font-text); }
+.type-caption { font: 400 14px/20px var(--font-text); }
