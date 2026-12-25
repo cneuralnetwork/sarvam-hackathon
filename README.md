@@ -4,6 +4,7 @@
 
 ## Updates
 
+- **Update 2:** Backend running with all APIs.
 - **Update 1:** Planning, design and frontend code are done. Next: work on the backend.
 
 ---
@@ -35,19 +36,21 @@ Both lead to **Cook Mode**: hands-free steps in her own voice, if she agrees to 
 |---|---|
 | Plan | Done, see [PLAN.md](PLAN.md) |
 | Design system | Done |
-| Frontend | Done, with sample data |
-| Backend: calls, scanning, voice | Next |
+| Frontend | Done |
+| Backend: calls, scanning, voice | Code done, tested against a stand-in |
+| Real Sarvam key, agent and phone number | Next |
 
-For now, nobody is really called. Calls, scans and answers are samples saved in your browser, the play buttons are silent, and the microphone stays off.
+Without a Sarvam key the app runs on sample recipes: nobody is called, the play buttons are silent, and the microphone stays off.
 
-## Planned Sarvam products
+## Sarvam products
 
 | Product | Job |
 |---|---|
 | Voice Agents | Call Mom and ask the follow-up questions |
 | Document AI | Read handwritten recipe pages |
 | Sarvam 105B | Turn her words into a recipe and find the gaps |
-| Saaras | Listen to you while you cook |
+| Prism | Double-check every amount against her words, and tell questions from kitchen chatter |
+| Saaras | Listen to you while you cook, and find each quote in her recording |
 | Voice Cloning | Read the steps in her voice, with her permission |
 | Bulbul | The app's own voice |
 
@@ -64,9 +67,28 @@ npm run dev
 
 Open http://localhost:3000. It's designed for a phone-sized screen.
 
+These work without a key:
+
 - **Skip setup:** tap "I already have an account", then use any 10-digit number and any 6-digit code. Sample recipes load.
 - **Try the key moment:** open Kadhi, tap "Cook anyway", go to step 4 and tap "Kitna namak?"
 - **See what happens when things go wrong:** Mummy → Settings → Preview states.
+
+### With real calls and scans
+
+1. Copy `.env.example` to `.env.local` and add your Sarvam key. Scanning, reading aloud and the microphone now work.
+2. Create the voice agent with [agent/README.md](agent/README.md) and add its ids. Calls now work in the browser.
+3. Add a phone number for the agent, and list who it may ring in `CALL_PHONES`. Now her phone rings.
+4. Run `npm run check` to see what's still missing. It never calls anyone.
+
+To put it online, use a host that keeps the server running, because it finishes calls in the background. Set `DATABASE_URL` to a Postgres database and `APP_URL` to the https address. The microphone only works on https or localhost.
+
+### Tests
+
+```bash
+npm test
+```
+
+This runs the whole backend against a stand-in for Sarvam. It needs no key and calls nobody.
 
 ## Inside the code
 
@@ -77,8 +99,13 @@ Built with Next.js, React and TypeScript.
 | `app/` | One folder per page |
 | `components/ui.tsx` | Reusable components |
 | `app/tokens.css`, `app/components.css` | Colours, type and styles from the design system |
-| `lib/sample.ts` | Sample content, which the backend will replace |
-| `lib/store.ts` | App data, kept in the browser for now |
+| `lib/server/engine.ts` | Turns her words into a recipe, and throws away anything she didn't say |
+| `lib/server/calls.ts` | Runs calls from ringing to written down |
+| `lib/server/sarvam.ts` | Every request to Sarvam |
+| `app/api/` | The backend's addresses |
+| `agent/README.md` | How to set up the voice agent |
+| `lib/sample.ts` | Sample content, used when there is no key |
+| `lib/store.ts` | App data in the browser, kept in step with the server |
 
 ---
 

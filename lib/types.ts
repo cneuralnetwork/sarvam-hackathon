@@ -1,6 +1,6 @@
 export type Status = 'confirmed' | 'vague' | 'missing' | 'unreadable' | 'conflict';
 
-export type Source = { kind: 'call' | 'page'; label: string; /** Her recording was deleted. The words stay. */ deleted?: boolean };
+export type Source = { kind: 'call' | 'page'; label: string; /** Her recording was deleted. The words stay. */ deleted?: boolean; /** The recording of these words. */ clip?: string; /** Which call it came from. */ call?: string; /** No recording was kept or found for these words. */ silent?: boolean };
 
 /** What Mom will say when she is asked. Sample data only; the real answer comes from the call. */
 export type SampleAnswer = { qty?: number; unit?: string; text?: string; quote: string };
@@ -18,6 +18,8 @@ export type Fact = {
   /** Her exact words. */
   quote?: string;
   source?: Source;
+  /** Her unit in her own script, for reading aloud. */
+  unitSay?: string;
   /** How the agent (or you, in Cook Mode) would ask it. */
   question: string;
   why?: string;
@@ -28,13 +30,15 @@ export type Fact = {
   sample?: SampleAnswer;
 };
 
-export type Step = { text: string; en: string; cue?: string; cueEn?: string; minutes?: number };
+export type Step = { text: string; en: string; cue?: string; cueEn?: string; minutes?: number; /** The step in her own script, for reading aloud. */ say?: string };
 
 export type Recipe = {
   id: string;
   name: string;
   /** How many people her amounts are for. */
   servings: number;
+  /** She never said how many people, so 4 is only a starting point. */
+  servingsGuess?: boolean;
   /** How many you are cooking for. */
   cookFor?: number;
   facts: Fact[];
@@ -75,6 +79,8 @@ export type State = {
   recipes: Recipe[];
   timer: Timer | null;
   callbacks: { recipe: string; when: string }[];
+  /** What the server can do. null: no Sarvam key, so sample content is shown. */
+  live: { calls: 'phone' | 'browser' | 'none' } | null;
   settings: Settings;
   preview: Preview;
 };

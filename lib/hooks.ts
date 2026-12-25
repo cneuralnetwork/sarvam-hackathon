@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { update, useApp } from './store';
+import { api } from './api';
+import { getState, saved, update, useApp } from './store';
 
 /** Offline for real, or because Preview states says so. */
 export function useOffline() {
@@ -101,6 +102,17 @@ export function useTimer() {
   return { label: timer.label, time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, done, paused: timer.pausedLeft !== undefined };
 }
 
+/** A link for Mom's own phone. With a server it is private and expires; in the sample it is a plain page. */
+export async function shareWithHer(title: string, what: { kind: 'permission' } | { mode: string; dish?: string; recipe?: string }, samplePath: string) {
+  if (!getState().live) return share(title, samplePath);
+  try {
+    await saved();
+    return await share(title, (await api('/api/links', { json: what })).path);
+  } catch (e) {
+    return (e as Error).message;
+  }
+}
+
 /** Shares with the phone's own share sheet, or copies the link. Resolves to a message to show, if any. */
 export async function share(title: string, path: string) {
   const url = window.location.origin + path;
@@ -112,6 +124,11 @@ export async function share(title: string, path: string) {
     await navigator.clipboard.writeText(url);
     return 'Link copied';
   } catch (e) {
+    // Mom's private links aren't in the address bar, so show the link itself.
+    if ((e as Error).name !== 'AbortError' && path.startsWith('/m/')) {
+      window.prompt('Copy this link for her', url);
+      return null;
+    }
     return (e as Error).name === 'AbortError' ? null : 'Couldn’t share. Copy the address from your browser.';
   }
 }

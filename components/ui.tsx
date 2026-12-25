@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { ICONS, MARKS, type IconName } from '@/lib/icons';
+import { usePlay } from '@/lib/audio';
+import { toast } from './shell';
 import type { Status } from '@/lib/types';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -285,8 +287,20 @@ export function Stepper({ label, value, min = 1, max = 20, onChange }: { label: 
 
 /* ---------- her words ---------- */
 
-/** Plays Mom's recording. Until recordings exist it only shows the playing state. */
-export function PlayButton({ who = 'Mummy', seconds = 3 }: { who?: string; seconds?: number }) {
+/** Plays Mom's recording. Sample recipes have none, so there it only shows the playing state. */
+export function PlayButton({ who = 'Mummy', clip }: { who?: string; clip?: string }) {
+  return clip ? <RealPlay who={who} clip={clip} /> : <SamplePlay who={who} />;
+}
+function RealPlay({ who, clip }: { who: string; clip: string }) {
+  const url = `/api/clips/${clip}`;
+  const { on, toggle } = usePlay(toast);
+  return (
+    <button type="button" className={cx('as-play', on && 'is-on')} aria-label={on ? 'Stop' : `Play ${who}’s recording`} aria-pressed={!!on} onClick={() => toggle(url)}>
+      <Icon name={on ? 'pause' : 'play'} size={16} />
+    </button>
+  );
+}
+function SamplePlay({ who, seconds = 3 }: { who: string; seconds?: number }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (!on) return;
@@ -300,12 +314,12 @@ export function PlayButton({ who = 'Mummy', seconds = 3 }: { who?: string; secon
   );
 }
 
-export function MomQuote({ children, source, who, playable }: { children: string; source: string; who?: string; playable?: boolean }) {
+export function MomQuote({ children, source, who, playable, clip }: { children: string; source: string; who?: string; playable?: boolean; clip?: string }) {
   return (
     <figure className="as-quote">
       <blockquote className="type-quote">“{children}”</blockquote>
       <figcaption>
-        {playable && <PlayButton who={who} />}
+        {playable && <PlayButton who={who} clip={clip} />}
         <span className="type-caption as-muted">{source}</span>
       </figcaption>
     </figure>

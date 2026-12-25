@@ -5,7 +5,7 @@ import { toast } from '@/components/shell';
 import { AppBar, Button, FactRow, IconButton, Katori, List, MomQuote, Row, Screen, Section, Sheet, StatusTag, Stepper, useSheet } from '@/components/ui';
 import { share } from '@/lib/hooks';
 import { known, scaleOf, things, toAsk, valueOf } from '@/lib/recipe';
-import { setRecipe, update } from '@/lib/store';
+import { removeRecipe, setRecipe } from '@/lib/store';
 import type { Fact } from '@/lib/types';
 import { useRecipe } from '@/lib/use-recipe';
 
@@ -46,7 +46,7 @@ export default function RecipePage() {
       <div className="as-between">
         <div>
           <div className="type-label">People</div>
-          {scale !== 1 && <div className="type-caption as-muted">She told us for {recipe.servings}</div>}
+          {recipe.servingsGuess ? <div className="type-caption as-muted">She hasn’t said how many. We’re using {recipe.servings}</div> : scale !== 1 && <div className="type-caption as-muted">She told us for {recipe.servings}</div>}
         </div>
         <Stepper label="People" value={recipe.cookFor ?? recipe.servings} onChange={(n) => setRecipe(recipe.id, (r) => ({ ...r, cookFor: n }))} />
       </div>
@@ -65,7 +65,7 @@ export default function RecipePage() {
           ))}
         </ol>
       </Section>
-      {recipe.tip && <MomQuote source={recipe.tip.source.label} who={name} playable={plays(recipe.tip.source)}>{recipe.tip.quote}</MomQuote>}
+      {recipe.tip && <MomQuote source={recipe.tip.source.label} who={name} playable={plays(recipe.tip.source)} clip={recipe.tip.source.clip}>{recipe.tip.quote}</MomQuote>}
       {recipe.note && (
         <Section title={`Your note, not ${name}’s`}>
           <p className="type-body">{recipe.note}</p>
@@ -78,7 +78,7 @@ export default function RecipePage() {
           {fact.qty !== undefined && scale !== 1 && <p className="type-caption as-muted">For {recipe.cookFor} people. She said {valueOf(fact)} for {recipe.servings}.</p>}
           {fact.status !== 'confirmed' && <StatusTag status={fact.status}>{fact.why ?? 'She left this to your judgement.'}</StatusTag>}
           {fact.quote && fact.source && (fact.source.kind === 'call'
-            ? <MomQuote source={fact.source.label} who={name} playable={plays(fact.source)}>{fact.quote}</MomQuote>
+            ? <MomQuote source={fact.source.label} who={name} playable={plays(fact.source)} clip={fact.source.clip}>{fact.quote}</MomQuote>
             : <Section title={fact.source.label}><p className="type-body">Written as “{fact.quote}”</p></Section>)}
           {fact.status === 'confirmed'
             ? <Button variant="secondary" block onClick={() => sheet.close()}>Close</Button>
@@ -96,7 +96,7 @@ export default function RecipePage() {
       {sheet.name === 'delete' && (
         <Sheet title={`Delete ${recipe.name}?`} onClose={() => sheet.close()}>
           <p className="type-body">This removes the recipe, {name}’s answers and your note for good.</p>
-          <Button variant="danger" icon="trash" block onClick={() => { setGone(true); update((s) => ({ ...s, recipes: s.recipes.filter((r) => r.id !== recipe.id) })); router.replace('/recipes'); }}>Delete recipe</Button>
+          <Button variant="danger" icon="trash" block onClick={() => { setGone(true); removeRecipe(recipe.id); router.replace('/recipes'); }}>Delete recipe</Button>
           <Button variant="secondary" block onClick={() => sheet.close()}>Keep it</Button>
         </Sheet>
       )}

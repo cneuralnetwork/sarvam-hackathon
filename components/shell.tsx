@@ -1,14 +1,29 @@
 'use client';
 import { useEffect, useState, type ReactNode } from 'react';
-import { hydrate, useApp, useReady } from '@/lib/store';
+import { usePathname } from 'next/navigation';
+import { unlockPlayer } from '@/lib/audio';
+import { hydrate, onTrouble, refresh, useApp, useReady } from '@/lib/store';
 import { stopTimer, toggleTimer, useTimer } from '@/lib/hooks';
 import { IconButton } from './ui';
 
 /** Waits for this browser's saved data, then shows the page. Also applies the theme. */
 export function Shell({ children }: { children: ReactNode }) {
   const ready = useReady();
-  const { settings } = useApp();
-  useEffect(hydrate, []);
+  const { settings, live } = useApp();
+  const path = usePathname();
+  useEffect(() => {
+    onTrouble(toast);
+    hydrate();
+    window.addEventListener('click', unlockPlayer, { once: true, capture: true });
+  }, []);
+  // Calls finish and recordings arrive in the background, so look again on every page and every return.
+  useEffect(() => {
+    if (!live || !ready) return;
+    void refresh();
+    const back = () => document.visibilityState === 'visible' && void refresh();
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [!!live, ready, path]);
   useEffect(() => {
     if (!ready) return;
     const light = window.matchMedia('(prefers-color-scheme: light)');

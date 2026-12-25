@@ -24,7 +24,7 @@ function Ask() {
         <div className="as-stack as-stack--wide">
           {answers.map((f) => (
             <Section key={f.id} title={f.question}>
-              <MomQuote source={f.source?.label ?? ''} who={name} playable={plays(f.source)}>{f.quote ?? ''}</MomQuote>
+              <MomQuote source={f.source?.label ?? ''} who={name} playable={plays(f.source)} clip={f.source?.clip}>{f.quote ?? ''}</MomQuote>
             </Section>
           ))}
         </div>
@@ -39,7 +39,7 @@ function Ask() {
     );
 
   return (
-    <Screen top={<AppBar title={recipe.name} parent={path} />} bottom={<Button icon="phone" block onClick={() => gate.call(`/call?mode=fill&recipe=${encodeURIComponent(recipe.id)}`, recipe.name)}>Call {name}</Button>}>
+    <Screen top={<AppBar title={recipe.name} parent={path} />} bottom={<Button icon="phone" block disabled={gate.busy} onClick={() => gate.call(`/call?mode=fill&recipe=${encodeURIComponent(recipe.id)}`, recipe.name)}>Call {name}</Button>}>
       <h1 className="type-caption as-muted">{things(asks.length)} to ask her</h1>
       <List>
         {asks.map((f) => (

@@ -1,8 +1,8 @@
 'use client';
 import { Button, ChipGroup, Empty, List, Row, Screen, Section, Sheet, TabBar, UnitRow, useSheet } from '@/components/ui';
+import { HOURS } from '@/lib/hours';
 import { setMom, useApp } from '@/lib/store';
 
-const HOURS = ['11 am to 1 pm', '5 to 8 pm', '8 to 9 pm'] as const;
 
 export default function Mummy() {
   const { mom } = useApp();

@@ -1,11 +1,13 @@
 'use client';
+import { useCallGate } from '@/components/call-gate';
 import { Banner, Button, Empty, List, RecipeCard, Screen, TabBar } from '@/components/ui';
 import { useOffline } from '@/lib/hooks';
 import { known, things, toAsk } from '@/lib/recipe';
 import { useApp } from '@/lib/store';
 
 export default function Recipes() {
-  const { recipes, mom, callbacks } = useApp();
+  const { recipes, mom, callbacks, live } = useApp();
+  const gate = useCallGate();
   const offline = useOffline();
   const name = mom?.name ?? 'Mummy';
   const tabs = <TabBar active="recipes" momName={mom?.name} />;
@@ -27,7 +29,8 @@ export default function Recipes() {
       <List>
         {sorted.map((r) => <RecipeCard key={r.id} href={`/recipes/${r.id}`} name={r.name} done={known(r)} total={r.facts.length} meta={toAsk(r).length ? `${things(toAsk(r).length)} to ask` : 'Ready to cook'} />)}
       </List>
-      {total > 0 && !offline && <Button variant="secondary" icon="phone" block href={waiting.length === 1 ? `/recipes/${waiting[0].id}/ask` : '/call?mode=fill'}>Ask {name} {things(total)}</Button>}
+      {total > 0 && !offline && <Button variant="secondary" icon="phone" block disabled={gate.busy} {...(waiting.length > 1 && live ? { onClick: () => gate.call('/call?mode=fill', 'Your recipes') } : { href: waiting.length === 1 ? `/recipes/${waiting[0].id}/ask` : '/call?mode=fill' })}>Ask {name} {things(live ? Math.min(total, 6) : total)}</Button>}
+      {gate.sheet}
     </Screen>
   );
 }

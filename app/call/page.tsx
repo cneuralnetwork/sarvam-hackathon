@@ -1,7 +1,9 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import NotFound from '@/app/not-found';
 import { toast } from '@/components/shell';
+import { LiveCall } from '@/components/live-call';
 import { AppBar, Button, CallStatus, Katori, Said, Screen } from '@/components/ui';
 import { share } from '@/lib/hooks';
 import { applyAnswers, slug, things, toAsk } from '@/lib/recipe';
@@ -140,6 +142,14 @@ function Call() {
   );
 }
 
+function Either() {
+  const q = useSearchParams();
+  const { live } = useApp();
+  const id = q.get('id');
+  if (!live) return <Call />;
+  return id ? <LiveCall id={id} step={q.get('step') ?? '1'} fact={q.get('fact')} /> : <NotFound />;
+}
+
 export default function CallPage() {
-  return <Suspense><Call /></Suspense>;
+  return <Suspense><Either /></Suspense>;
 }

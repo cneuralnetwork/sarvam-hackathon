@@ -23,6 +23,9 @@ export const sampleMom: Mom = {
   ],
 };
 
+/** Before she has told us anything. */
+export const newMom: Mom = { ...sampleMom, consent: { call: false, record: false, voice: false }, units: sampleMom.units.map((u) => ({ ...u, value: undefined, note: 'She hasn’t said yet' })) };
+
 const rajma: Recipe = {
   id: 'rajma',
   name: 'Rajma',
@@ -105,6 +108,7 @@ export const emptyState: State = {
   recipes: [],
   timer: null,
   callbacks: [],
+  live: null,
   settings: { theme: 'system', readAloud: true, awake: true, mic: null },
   preview: { noAnswer: false, lateNight: false, blurry: false, micBlocked: false, offline: false },
 };

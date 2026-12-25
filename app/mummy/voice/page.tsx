@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { usePlay } from '@/lib/audio';
 import { toast } from '@/components/shell';
 import { AppBar, Button, Empty, List, Row, Screen, Sheet, Wave, useSheet } from '@/components/ui';
 import { canPlay } from '@/lib/recipe';
 import { deleteVoice, setMom, useApp } from '@/lib/store';
 
 export default function Voice() {
-  const { mom, recipes } = useApp();
+  const { mom, recipes, live } = useApp();
+  const real = usePlay(toast);
   const sheet = useSheet<'delete'>();
   const [playing, setPlaying] = useState<'copy' | 'real' | null>(null);
   useEffect(() => {
@@ -15,6 +17,10 @@ export default function Voice() {
     return () => clearTimeout(t);
   }, [playing]);
   const name = mom?.name ?? 'Mummy';
+  const clip = recipes.flatMap((r) => r.facts).filter((f) => canPlay(mom, f.source) && f.source?.clip).sort((a, b) => (b.quote?.length ?? 0) - (a.quote?.length ?? 0))[0]?.source?.clip;
+  const urls = { copy: '/api/say?hello', real: `/api/clips/${clip}` };
+  const now = live ? (real.on === urls.copy ? 'copy' : real.on ? 'real' : null) : playing;
+  const hear = (which: 'copy' | 'real') => (live ? real.toggle(urls[which]) : setPlaying(playing === which ? null : which));
   const bar = <AppBar title="Her voice" parent="/mummy" />;
   const calls = recipes.flatMap((r) => r.facts).filter((f) => f.source?.kind === 'call' && f.quote);
   const clips = calls.filter((f) => canPlay(mom, f.source)).length;
@@ -54,10 +60,10 @@ export default function Voice() {
     <Screen top={bar} bottom={!using && <Button block onClick={() => { setMom({ voice: 'ready' }); toast(`Cook Mode now sounds like ${name}`); }}>Use this voice</Button>}>
       <h1 className="type-title">{using ? `Cook Mode sounds like ${name}` : 'Does this sound like her?'}</h1>
       <p className="type-body">Made from her calls. Her real recordings are always played first.</p>
-      <Wave active={!!playing} label={`${name} is speaking`} />
+      <Wave active={!!now} label={`${name} is speaking`} />
       <List>
-        <Row icon={playing === 'copy' ? 'pause' : 'play'} title="Hear the copied voice" onClick={() => setPlaying(playing === 'copy' ? null : 'copy')} />
-        <Row icon={playing === 'real' ? 'pause' : 'quote'} title="Hear her real voice" onClick={() => setPlaying(playing === 'real' ? null : 'real')} />
+        <Row icon={now === 'copy' ? 'pause' : 'play'} title="Hear the copied voice" onClick={() => hear('copy')} />
+        <Row icon={now === 'real' ? 'pause' : 'quote'} title="Hear her real voice" onClick={() => hear('real')} />
       </List>
       {using && <Button variant="quiet" onClick={() => setMom({ voice: 'none' })}>Stop using it</Button>}
       {remove}

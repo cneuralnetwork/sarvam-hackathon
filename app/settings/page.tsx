@@ -1,5 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { api } from '@/lib/api';
 import { toast } from '@/components/shell';
 import { AppBar, Button, ChipGroup, List, Row, Screen, Sheet, Switch, useSheet } from '@/components/ui';
 import { share } from '@/lib/hooks';
@@ -9,8 +11,9 @@ const THEMES = { system: 'Same as phone', dark: 'Night', light: 'Day' } as const
 
 export default function Settings() {
   const router = useRouter();
-  const { settings } = useApp();
-  const sheet = useSheet<'theme' | 'privacy' | 'delete'>();
+  const { settings, live, signedIn } = useApp();
+  const sheet = useSheet<'theme' | 'privacy' | 'delete' | 'code'>();
+  const [code, setCode] = useState('');
   return (
     <Screen top={<AppBar title="Settings" parent="/mummy" />}>
       <List>
@@ -22,7 +25,7 @@ export default function Settings() {
       <List>
         <Row title="Share with family" onClick={async () => toast(await share('Andaaz Se', '/'))} />
         <Row title="Privacy" onClick={() => sheet.open('privacy')} />
-        <Row title="Preview states" href="/settings/preview" />
+        {live ? signedIn && <Row title="Use on another phone" onClick={async () => { try { setCode((await api('/api/code', { method: 'POST' })).code); sheet.open('code'); } catch (e) { toast((e as Error).message); } }} /> : <Row title="Preview states" href="/settings/preview" />}
       </List>
       <List><Row title="Delete my account" danger onClick={() => sheet.open('delete')} /></List>
       {sheet.name === 'theme' && (
@@ -33,14 +36,21 @@ export default function Settings() {
       )}
       {sheet.name === 'privacy' && (
         <Sheet title="Privacy" onClose={() => sheet.close()}>
-          <p className="type-body">In this preview, everything stays in this browser. Nothing is sent anywhere, and nobody is called.</p>
+          <p className="type-body">{live ? 'Calls, notebook photos and what you say while cooking go to Sarvam AI to be understood. We keep her words, short recordings of them and your recipes. We don’t keep your photos or whole calls. Sarvam keeps its own copy of calls for a while.' : 'In this preview, everything stays in this browser. Nothing is sent anywhere, and nobody is called.'}</p>
           <Button variant="secondary" block onClick={() => sheet.close()}>OK</Button>
+        </Sheet>
+      )}
+      {sheet.name === 'code' && (
+        <Sheet title="Type this on the other phone" onClose={() => sheet.close()}>
+          <p className="type-display as-tnum">{code.slice(0, 4)} {code.slice(4)}</p>
+          <p className="type-body as-muted">Open Andaaz Se there and tap “I already have an account”. It works once, for 10 minutes.</p>
+          <Button variant="secondary" block onClick={() => sheet.close()}>Done</Button>
         </Sheet>
       )}
       {sheet.name === 'delete' && (
         <Sheet title="Delete everything?" onClose={() => sheet.close()}>
           <p className="type-body">This removes your recipes, her answers and your notes for good.</p>
-          <Button variant="danger" icon="trash" block onClick={() => sheet.close(() => { startOver(); router.replace('/'); })}>Delete my account</Button>
+          <Button variant="danger" icon="trash" block onClick={async () => { try { await startOver(); sheet.go('/'); } catch (e) { toast((e as Error).message); } }}>Delete my account</Button>
           <Button variant="secondary" block onClick={() => sheet.close()}>Keep it</Button>
         </Sheet>
       )}

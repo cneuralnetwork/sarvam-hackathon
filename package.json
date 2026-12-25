@@ -6,17 +6,28 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "next build && node --test test/backend.test.mjs",
+    "check": "node scripts/check.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@sarvam/voice-agents-sdk": "^0.0.42",
     "next": "^16.5.3",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "speaker": "file:./stubs/empty",
+    "node-record-lpcm16": "file:./stubs/empty",
+    "ts-node": "file:./stubs/empty"
   }
 }

@@ -16,7 +16,7 @@ export function valueOf(f: Fact, scale = 1) {
 }
 
 /** Can we play her saying it? */
-export const canPlay = (mom: Mom | null, s?: Source) => !!mom?.consent.record && s?.kind === 'call' && !s.deleted;
+export const canPlay = (mom: Mom | null, s?: Source) => !!mom?.consent.record && s?.kind === 'call' && !s.deleted && !s.silent;
 
 export const toAsk = (r: Recipe) => r.facts.filter((f) => f.status !== 'confirmed' && !f.dismissed).slice(0, 6);
 export const known = (r: Recipe) => r.facts.filter((f) => f.status === 'confirmed').length;
